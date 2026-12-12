@@ -1,4 +1,5 @@
 // Logika halaman menu dan keranjang.
+const pilihanMahasiswa = document.getElementById("mahasiswa");
 let keranjang = []; // [{ id, nama, harga, jumlah }]
 
 async function muatInfo() {
@@ -61,8 +62,10 @@ function tampilkanKeranjang() {
     daftar.appendChild(li);
   }
 
-  const r = hitungRincianBrowser(keranjang);
+  const r = hitungRincianBrowser(keranjang, pilihanMahasiswa.checked);
   document.getElementById("subtotal").textContent = formatRupiah(r.subtotal);
+  document.getElementById("baris-diskon").hidden = !r.diskon;
+  document.getElementById("diskon").textContent = "-" + formatRupiah(r.diskon);
   document.getElementById("pajak").textContent = formatRupiah(r.pajak);
   document.getElementById("biaya-layanan").textContent = formatRupiah(r.biaya_layanan);
   document.getElementById("total").textContent = formatRupiah(r.total);
@@ -73,13 +76,14 @@ async function kirimPesanan() {
   error.textContent = "";
 
   const nama = document.getElementById("nama-pembeli").value;
-  const r = hitungRincianBrowser(keranjang);
+  const r = hitungRincianBrowser(keranjang, pilihanMahasiswa.checked);
 
   const res = await fetch("/api/pesanan", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       nama_pembeli: nama,
+      mahasiswa: pilihanMahasiswa.checked,
       items: keranjang.map((i) => ({ id: i.id, jumlah: i.jumlah })),
       total: r.total,
     }),
@@ -93,6 +97,7 @@ async function kirimPesanan() {
   window.location.href = `/struk.html?id=${data.id}`;
 }
 
+pilihanMahasiswa.addEventListener("change", tampilkanKeranjang);
 document.getElementById("btn-pesan").addEventListener("click", kirimPesanan);
 muatInfo();
 muatMenu();

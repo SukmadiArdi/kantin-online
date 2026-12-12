@@ -22,8 +22,10 @@
       <h2>Keranjang</h2>
       <ul id="isi-keranjang"><li class="kosong">Belum ada pesanan.</li></ul>
 
+      <label><input type="checkbox" id="mahasiswa" /> Saya mahasiswa (diskon 10%)</label>
       <table class="rincian">
         <tr><td>Subtotal</td><td id="subtotal">Rp0</td></tr>
+        <tr id="baris-diskon" hidden><td>Diskon mahasiswa</td><td id="diskon"></td></tr>
         <tr><td>Pajak (10%)</td><td id="pajak">Rp0</td></tr>
         <tr><td>Biaya layanan</td><td id="biaya-layanan">Rp0</td></tr>
         <tr class="total"><td>Total</td><td id="total">Rp0</td></tr>

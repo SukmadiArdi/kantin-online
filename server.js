@@ -39,7 +39,7 @@ app.get("/api/menu", (req, res) => {
 // Buat pesanan baru
 // Body: { nama_pembeli, items: [{ id, jumlah }], total }
 app.post("/api/pesanan", (req, res) => {
-  const { nama_pembeli, items, total } = req.body || {};
+  const { nama_pembeli, items, total, mahasiswa = false } = req.body || {};
 
   if (!nama_pembeli || !String(nama_pembeli).trim()) {
     return res.status(400).json({ error: "Nama pembeli wajib diisi." });
@@ -53,7 +53,7 @@ app.post("/api/pesanan", (req, res) => {
     }
   }
 
-  const rincian = hitungRincian(items);
+  const rincian = hitungRincian(items, mahasiswa === true);
 
   // Keamanan: total dari browser harus sama dengan hitungan server.
   if (Number(total) !== rincian.total) {
@@ -91,9 +91,8 @@ app.get("/api/laporan", (req, res) => {
   const terjual = {};
 
   for (const p of daftarPesanan) {
-    const rincian = hitungRincian(p.items);
-    pendapatan += rincian.total;
-    total_pajak += rincian.pajak;
+    pendapatan += p.total;
+    total_pajak += p.pajak;
     for (const i of p.items) {
       terjual[i.nama] = (terjual[i.nama] || 0) + i.jumlah;
     }
